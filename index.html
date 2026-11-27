@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>joyboy · vila lo-fi</title>
+<meta name="description" content="joyboy, editor de vídeo: uma vila medieval lo-fi em pixel art que você percorre rolando a página.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jacquard+12&family=Pixelify+Sans:wght@400;500;700&family=Silkscreen&display=swap">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#15102a">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="track" id="track">
+  <div class="stage" id="stage">
+    <canvas id="v" aria-label="Vila medieval em pixel art, de noite, com lua e vaga-lumes. O joyboy, um bardo de cabelo branco, fone de couro e alaúde nas costas, caminha pela rua conforme você rola a página."></canvas>
+
+    <div class="hud">
+      <span class="name">joyboy</span>
+      <button type="button" id="radio" aria-pressed="false"><span id="radiotxt">&#9654; LOFI DO BARDO</span><span class="eq"><i></i><i></i><i></i></span></button>
+    </div>
+
+    <section class="panel" data-x="300">
+      <p class="k">TAVERNA DO JOYBOY</p>
+      <h1>joyboy</h1>
+      <p>Editor de vídeo. Transformo horas de live em vídeos que ninguém pula. Role a página e caminhe comigo pela vila.</p>
+      <p class="act">CLIQUE NO ALAUDE PARA TOCAR UM LOFI</p>
+    </section>
+    <section class="panel" data-x="568">
+      <p class="k">TEATRO DA PRACA · EM CARTAZ</p>
+      <h2>Shaco x Ezreal</h2>
+      <p>A abertura nova da partida do Titiltei: seleção 3D no estilo fliperama, com rival, runas e contagem antes do jogo.</p>
+      <p class="act">CLIQUE NO PANO PARA ASSISTIR COM SOM</p>
+      <div class="links"><a class="yt" href="https://www.youtube.com/watch?v=S89Gi8_f4tc&amp;t=13s" target="_blank" rel="noopener">&#9654; VER O VIDEO NO YOUTUBE</a></div>
+    </section>
+    <section class="panel" data-x="1048">
+      <p class="k">BIBLIOTECA</p>
+      <h2>Pergaminhos</h2>
+      <p>Vídeos do Titiltei e do WonderOfVasco. Cada pergaminho começou num VOD de horas: thumb, título, gancho e corte, tudo feito aqui.</p>
+      <p class="act">CLIQUE NA VITRINE PARA ABRIR</p>
+      <div class="links">
+        <a href="https://www.youtube.com/@TiTiltei" target="_blank" rel="noopener">TITILTEI</a>
+        <a href="https://www.youtube.com/@vodsdotitiltei" target="_blank" rel="noopener">VODS DO TITILTEI</a>
+        <a href="https://www.youtube.com/channel/UCfFmO3D5Gt5IpI_rlCiqUIw" target="_blank" rel="noopener">VODS DO WONDEROFVASCO</a>
+      </div>
+    </section>
+    <section class="panel wide" data-x="1318">
+      <p class="k">QUADRO DE MISSOES</p>
+      <h2>Missões de todo vídeo</h2>
+      <div class="quests">
+        <div class="q"><div class="t">Garimpar o VOD</div><p>Assistir horas de live e achar os momentos que valem ouro.</p><div class="m"><span>RECOMPENSA: <b>ZERO TEMPO MORTO</b></span><span>&#9733;&#9733;&#9733;</span></div><span class="stamp">CONCLUIDA</span></div>
+        <div class="q"><div class="t">Forjar o gancho</div><p>Os primeiros segundos decidem se a pessoa fica até o fim.</p><div class="m"><span>RECOMPENSA: <b>RETENCAO</b></span><span>&#9733;&#9733;&#9734;</span></div><span class="stamp">CONCLUIDA</span></div>
+        <div class="q"><div class="t">Encantar a trilha</div><p>Música e efeitos que acompanham cada jogada, no tempo certo.</p><div class="m"><span>RECOMPENSA: <b>ARREPIO</b></span><span>&#9733;&#9733;&#9734;</span></div><span class="stamp">CONCLUIDA</span></div>
+        <div class="q"><div class="t">Selar a thumb</div><p>Thumb e título com a cara do canal, que dão vontade de clicar.</p><div class="m"><span>RECOMPENSA: <b>CLIQUES</b></span><span>&#9733;&#9733;&#9733;</span></div><span class="stamp">CONCLUIDA</span></div>
+      </div>
+    </section>
+    <section class="panel" data-x="1668">
+      <p class="k">FOGUEIRA DO RENDER · SAVE POINT</p>
+      <h2>Quer um editor?</h2>
+      <p>O vídeo está pronto pra sair. Me chama no e-mail: parceria ou serviço pago, a gente conversa.</p>
+      <div class="render"><div class="rb"><i id="rbar"></i></div><small id="rtxt">RENDERIZANDO… 0%</small></div>
+      <div class="mail hide" id="mailrow"><span id="mail">editarium.contacts@gmail.com</span><button type="button" id="copy">COPIAR</button></div>
+      <div class="links"><a href="https://editarium.com.br" target="_blank" rel="noopener">&#9654; CONHECER A PLATAFORMA · EDITARIUM.COM.BR</a></div>
+    </section>
+
+    <div class="tl" id="tl" aria-label="Timeline da página: cada clipe é um lugar da vila">
+      <div class="bar"><span class="tc" id="tc"><b>&#9679;</b>00:00:00:00</span><span>JOYBOY_PORTFOLIO.PRPROJ · 60 FPS</span></div>
+      <div class="rows">
+        <span>V1</span><div class="lane" id="laneV"></div>
+        <span>A1</span><div class="lane"><div class="wave" id="wave"></div></div>
+        <div class="ph" id="ph"></div>
+      </div>
+    </div>
+    <div class="hint" id="hint">ROLE PARA CAMINHAR<i>&#9660;</i></div>
+    <div class="tip" id="tip" hidden></div>
+  </div>
+</div>
+<footer>JOYBOY · VILA EM PIXEL ART</footer>
+
+<div class="modal" id="film" hidden>
+  <div class="box">
+    <div class="top"><span>Shaco x Ezreal</span><button type="button" id="closeFilm">FECHAR X</button></div>
+    <video id="filmv" src="assets/abertura.mp4" poster="assets/abertura.jpg" controls playsinline></video>
+    <div class="links"><a class="yt" href="https://www.youtube.com/watch?v=S89Gi8_f4tc&amp;t=13s" target="_blank" rel="noopener">&#9654; ESSA BUILD DE SHACO AD ESTA ROUBADA!! · YOUTUBE</a></div>
+  </div>
+</div>
+<div class="modal" id="tapes" hidden>
+  <div class="box">
+    <div class="top"><span>Pergaminhos</span><button type="button" id="closeTapes">FECHAR X</button></div>
+    <div class="tapes">
+      <figure><a href="https://www.youtube.com/watch?v=N2uIo-7WHkA" target="_blank" rel="noopener"><img src="assets/wonder-qiyana-syndra.jpg" alt="Thumb: Qiyana contra Syndra, vídeo do WonderOfVasco"><figcaption>O Top 1 Qiyana BR não deixou a Syndra jogar<span class="yt">VODS DO WONDEROFVASCO · VER NO YOUTUBE &#9654;</span></figcaption></a></figure>
+      <figure><a href="https://www.youtube.com/watch?v=S89Gi8_f4tc" target="_blank" rel="noopener"><img src="assets/titi-principal-olenbs.jpg" alt="Thumb: Essa build de Shaco AD está roubada"><figcaption>Essa build de Shaco AD está roubada!!<span class="yt">CANAL PRINCIPAL · VER NO YOUTUBE &#9654;</span></figcaption></a></figure>
+      <figure><a href="https://www.youtube.com/watch?v=ZzMzjpiLgG0" target="_blank" rel="noopener"><img src="assets/video-shaco-ap-4.jpg" alt="Thumb: Titi de gatinho, runa quebrada"><figcaption>A melhor runa e o melhor meta pro Shaco<span class="yt">VODS · VER NO YOUTUBE &#9654;</span></figcaption></a></figure>
+      <figure><a href="https://www.youtube.com/watch?v=oApEVq90QRc" target="_blank" rel="noopener"><img src="assets/titiltei-de-fizz-vs-tatu-e-ayel.jpg" alt="Thumb: Titiltei de Fizz contra Tatu e Ayel"><figcaption>Titiltei de Fizz vs Tatu e Ayel<span class="yt">VODS · VER NO YOUTUBE &#9654;</span></figcaption></a></figure>
+    </div>
+    <div class="links">
+      <a href="https://www.youtube.com/@TiTiltei" target="_blank" rel="noopener">CANAL TITILTEI</a>
+      <a href="https://www.youtube.com/@vodsdotitiltei" target="_blank" rel="noopener">VODS DO TITILTEI</a>
+      <a href="https://www.youtube.com/channel/UCfFmO3D5Gt5IpI_rlCiqUIw" target="_blank" rel="noopener">VODS DO WONDEROFVASCO</a>
+    </div>
+    </div>
+  </div>
+</div>
+<video id="screenv" src="assets/abertura.mp4" muted loop playsinline preload="auto" style="display:none"></video>
+<script src="main.js"></script>
+</body>
+</html>
