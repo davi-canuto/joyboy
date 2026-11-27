@@ -4,7 +4,7 @@
   const LAMPS = [400, 1180, 1610];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-  const NAMES = ["sky", "town", "ground", "tavern", "theater", "library", "board", "campfire", "house1", "house2", "lamp_c", "walk", "idle", "clap", "bunting", "cart", "edit"];
+  const NAMES = ["sky", "town", "ground", "tavern", "theater", "library", "board", "campfire", "house1", "house2", "lamp_c", "walk", "idle", "sit", "clap", "bunting", "cart", "edit"];
 
   Promise.all(NAMES.map(n => load(`assets/${n}.png`))).then(list => {
     const A = Object.fromEntries(NAMES.map((n, i) => [n, list[i]]));
@@ -39,7 +39,8 @@
       { id: "film", x: 500, y: 108, w: 135, h: 100, tip: "ASSISTIR COM SOM" },
       { id: "books", x: 984, y: 133, w: 75, h: 85, tip: "ABRIR PERGAMINHOS" },
       { id: "board", x: 1236, y: 120, w: 165, h: 134, tip: "LER O QUADRO" },
-      { id: "fire", x: 1698, y: 176, w: 64, h: 78, tip: "COPIAR E-MAIL" },
+      { id: "fire", x: 1708, y: 176, w: 54, h: 78, tip: "COPIAR E-MAIL" },
+      { id: "log", x: 1650, y: 210, w: 56, h: 40, tip: "SENTAR NO TRONCO" },
       { id: "clap", x: 116, y: 130, w: 86, h: 120, tip: "ACAO!" },
       { id: "cart", x: 810, y: 160, w: 140, h: 95, tip: "ROLOS DE VOD" },
       ...LAMPS.map((x, i) => ({ id: "lamp", i, x: x + 9, y: lampY + 5, w: 32, h: 165, tip: "APAGAR / ACENDER" }))
@@ -47,7 +48,7 @@
     const lampOff = new Set();
     let audio = null, playing = false, master, timer, step = 0, nextT = 0, noiseBuf;
     const vid = document.getElementById("screenv"); vid.play().catch(() => {});
-    let camX = 0, charX = STATIONS[0], lastX = charX, facing = 1, walkD = 0, idleT = 0, t = 0, hover = null, slashes = [], atSt = 0, cutN = 0, rendered = false;
+    let sitState = 0, sitT = 0, camX = 0, charX = STATIONS[0], lastX = charX, facing = 1, walkD = 0, idleT = 0, t = 0, hover = null, slashes = [], atSt = 0, cutN = 0, rendered = false;
 
     function glow(x, y, r, rgb, a) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${rgb},${a})`); q.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
 
@@ -111,9 +112,15 @@
       const gw = A.ground.width; for (let x = -((camX) % gw) - gw; x < VW + gw; x += gw) g.drawImage(A.ground, x, 246);
 
       // the bard
-      const walking = idleT < 5, editing = !walking && idleT > 40;
+      // sitting on the campfire log: sit down (frames 1-4), stay nodding (5-8), stand up when the page scrolls away
+      if (sitState === 1 && Math.abs(targetX() - STATIONS[4]) > 4) { sitState = 2; sitT = 0; }
+      if (sitState) sitT++;
+      if (sitState === 2 && sitT > 24) sitState = 0;
+      const walking = !sitState && idleT < 5, editing = !sitState && !walking && idleT > 40;
       let sheet, cell, fi, ox, oy;
-      if (walking) { sheet = A.walk; cell = 88; fi = Math.floor(walkD / 7) % 6; ox = 44; oy = 84; }
+      if (sitState === 1) { sheet = A.sit; cell = 124; ox = 60; oy = 105; fi = sitT < 24 ? 1 + Math.floor(sitT / 6) : 5 + Math.floor((sitT - 24) / 10) % 4; }
+      else if (sitState === 2) { sheet = A.sit; cell = 124; ox = 60; oy = 105; fi = Math.max(0, 4 - Math.floor(sitT / 6)); }
+      else if (walking) { sheet = A.walk; cell = 88; fi = Math.floor(walkD / 7) % 6; ox = 44; oy = 84; }
       else if (editing) { sheet = A.edit; cell = 124; fi = 1 + Math.floor(t / 6) % 8; ox = 60; oy = 105; }
       else { sheet = A.idle; cell = 88; fi = Math.floor(t / 9) % 4; ox = 44; oy = 84; }
       const px = Math.round(charX - camX) - ox, py = 262 - oy, cx0 = Math.round(charX - camX);
@@ -194,6 +201,10 @@
       if (h.id === "books") { tapes.hidden = false; document.getElementById("closeTapes").focus(); }
       if (h.id === "board") bubble("missão aceita!", 1318, 116);
       if (h.id === "fire") copyMail(true);
+      if (h.id === "log") { if (Math.abs(charX - STATIONS[4]) > 40) { bubble("chega mais perto do fogo", 1678, 200); return; }
+        if (sitState === 1) { sitState = 2; sitT = 0; return; }
+        sitState = 1; sitT = 0; facing = 1; bubble(["ahh, que fogo bom…", "pausa pro render", "só mais uma música"][Math.random() * 3 | 0], STATIONS[4], 168, 2200);
+        if (!playing) toggleRadio(); }
       if (h.id === "lamp") lampOff.has(h.i) ? lampOff.delete(h.i) : lampOff.add(h.i); });
 
     // ---------- the bard's lo-fi, synthesised: plucked lute arpeggios, soft drum, crackle, crickets ----------
