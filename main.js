@@ -1,5 +1,13 @@
-// language from the visitor's browser: Portuguese for pt-*, English for everything else (?lang=en|pt overrides)
-const LANG = (new URLSearchParams(location.search).get("lang") || (/^pt\b/i.test(navigator.language || "") ? "pt" : "en")) === "pt" ? "pt" : "en";
+// language: ?lang= > the visitor's choice (PT/EN switch) > the browser (pt-* = Portuguese, anything else = English)
+let savedLang = null; try { savedLang = localStorage.getItem("joyboy-lang"); } catch (e) {}
+const LANG = (new URLSearchParams(location.search).get("lang") || savedLang || (/^pt\b/i.test(navigator.language || "") ? "pt" : "en")) === "pt" ? "pt" : "en";
+// the PT / EN switch at the top: remembers the choice in this browser and reloads in that language
+document.querySelectorAll(".lang button").forEach(b => {
+  b.setAttribute("aria-pressed", b.dataset.lang === LANG);
+  b.addEventListener("click", () => { if (b.dataset.lang === LANG) return; try { localStorage.setItem("joyboy-lang", b.dataset.lang); } catch (e) {}
+    const u = new URL(location.href); u.searchParams.delete("lang"); if (!savedLangWorks()) u.searchParams.set("lang", b.dataset.lang); location.replace(u); });
+});
+function savedLangWorks() { try { localStorage.setItem("joyboy-t", "1"); localStorage.removeItem("joyboy-t"); return true; } catch (e) { return false; } }
 const L = (pt, en) => (LANG === "pt" ? pt : en);
 if (LANG === "en") {
   document.documentElement.lang = "en";

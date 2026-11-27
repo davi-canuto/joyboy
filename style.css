@@ -16,6 +16,11 @@
   .hud .name { font: 400 40px/1 var(--head); color: var(--moon); text-shadow: 0 2px 0 #000, 0 0 18px rgba(233,228,255,.35); }
   .hud button { pointer-events: auto; font: 400 11px var(--lbl); color: var(--fg); background: var(--panel); border: 0; padding: 9px 12px; cursor: pointer; display: flex; gap: 8px; align-items: center;
                 box-shadow: 0 -2px 0 var(--gold), 0 2px 0 var(--gold), -2px 0 0 var(--gold), 2px 0 0 var(--gold); }
+  .hudr { display: flex; gap: 10px; align-items: center; }
+  .lang { display: flex; pointer-events: auto; box-shadow: 0 -2px 0 var(--gold), 0 2px 0 var(--gold), -2px 0 0 var(--gold), 2px 0 0 var(--gold); }
+  .hud .lang button { box-shadow: none; padding: 9px 10px; background: var(--panel); color: var(--mute); }
+  .hud .lang button[aria-pressed="true"] { background: var(--gold); color: var(--ink); }
+  .hud .lang button:hover { color: var(--fg); }
   .hud button:focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; }
   .hud .eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 12px; }
   .hud .eq i { width: 2px; height: 3px; background: var(--ember); display: block; }
