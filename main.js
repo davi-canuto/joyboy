@@ -1,3 +1,15 @@
+// language from the visitor's browser: Portuguese for pt-*, English for everything else (?lang=en|pt overrides)
+const LANG = (new URLSearchParams(location.search).get("lang") || (/^pt\b/i.test(navigator.language || "") ? "pt" : "en")) === "pt" ? "pt" : "en";
+const L = (pt, en) => (LANG === "pt" ? pt : en);
+if (LANG === "en") {
+  document.documentElement.lang = "en";
+  document.title = "joyboy · lo-fi village";
+  document.querySelector('meta[name="description"]').content = "joyboy, video editor: a medieval lo-fi pixel-art village you walk through by scrolling.";
+  document.querySelectorAll("[data-en]").forEach(el => { el.innerHTML = el.dataset.en; });
+  document.querySelectorAll("[data-en-aria]").forEach(el => el.setAttribute("aria-label", el.dataset.enAria));
+  document.querySelectorAll("[data-en-alt]").forEach(el => { el.alt = el.dataset.enAlt; });
+}
+
 (() => {
   const H = 300, GY = 250, WORLD = 2080;
   const STATIONS = [300, 568, 1048, 1318, 1668];
@@ -35,15 +47,15 @@
       [1029, 145, 46, "255,190,110", .22], [1279, 160, 28, "255,200,120", .24], [1790, 203, 24, "255,200,120", .24], ...LAMPS.map(x => [x + 19, lampY + 45, 34, "255,200,120", .3])];
     const FIRE = [1730, 206];
     const HOT = [
-      { id: "lute", x: 277, y: 200, w: 70, h: 54, tip: "TOCAR LOFI" },
-      { id: "film", x: 500, y: 108, w: 135, h: 100, tip: "ASSISTIR COM SOM" },
-      { id: "books", x: 984, y: 133, w: 75, h: 85, tip: "ABRIR PERGAMINHOS" },
-      { id: "board", x: 1236, y: 120, w: 165, h: 134, tip: "LER O QUADRO" },
-      { id: "fire", x: 1708, y: 176, w: 54, h: 78, tip: "COPIAR E-MAIL" },
-      { id: "log", x: 1650, y: 210, w: 56, h: 40, tip: "SENTAR NO TRONCO" },
-      { id: "clap", x: 116, y: 130, w: 86, h: 120, tip: "ACAO!" },
-      { id: "cart", x: 810, y: 160, w: 140, h: 95, tip: "ROLOS DE VOD" },
-      ...LAMPS.map((x, i) => ({ id: "lamp", i, x: x + 9, y: lampY + 5, w: 32, h: 165, tip: "APAGAR / ACENDER" }))
+      { id: "lute", x: 277, y: 200, w: 70, h: 54, tip: L("TOCAR LOFI", "PLAY LOFI") },
+      { id: "film", x: 500, y: 108, w: 135, h: 100, tip: L("ASSISTIR COM SOM", "WATCH WITH SOUND") },
+      { id: "books", x: 984, y: 133, w: 75, h: 85, tip: L("ABRIR PERGAMINHOS", "OPEN THE SCROLLS") },
+      { id: "board", x: 1236, y: 120, w: 165, h: 134, tip: L("LER O QUADRO", "READ THE BOARD") },
+      { id: "fire", x: 1708, y: 176, w: 54, h: 78, tip: L("COPIAR E-MAIL", "COPY E-MAIL") },
+      { id: "log", x: 1650, y: 210, w: 56, h: 40, tip: L("SENTAR NO TRONCO", "SIT ON THE LOG") },
+      { id: "clap", x: 116, y: 130, w: 86, h: 120, tip: L("ACAO!", "ACTION!") },
+      { id: "cart", x: 810, y: 160, w: 140, h: 95, tip: L("ROLOS DE VOD", "VOD REELS") },
+      ...LAMPS.map((x, i) => ({ id: "lamp", i, x: x + 9, y: lampY + 5, w: 32, h: 165, tip: L("APAGAR / ACENDER", "LIGHTS ON / OFF") }))
     ];
     const lampOff = new Set();
     let audio = null, playing = false, master, timer, step = 0, nextT = 0, noiseBuf;
@@ -65,7 +77,7 @@
 
     const panels = [...document.querySelectorAll(".panel")], hint = document.getElementById("hint");
     const ph = document.getElementById("ph"), tc = document.getElementById("tc"), laneV = document.getElementById("laneV");
-    const CLIPS = [["TAVERNA", "#e9b56a"], ["TEATRO · SHACO X EZREAL", "#d9798f"], ["BIBLIOTECA", "#8fb7e8"], ["MISSOES", "#c9a7ff"], ["RENDER", "#ff9a5a"]];
+    const CLIPS = [[L("TAVERNA", "TAVERN"), "#e9b56a"], [L("TEATRO", "THEATRE") + " · SHACO X EZREAL", "#d9798f"], [L("BIBLIOTECA", "LIBRARY"), "#8fb7e8"], [L("MISSOES", "QUESTS"), "#c9a7ff"], ["RENDER", "#ff9a5a"]];
     const span0 = STATIONS[0], span1 = STATIONS[STATIONS.length - 1];
     const clips = CLIPS.map(([name, col], i) => { const b = document.createElement("button"); b.type = "button"; b.className = "clip"; b.textContent = name; b.style.background = col;
       const a = i ? (STATIONS[i - 1] + STATIONS[i]) / 2 : span0, z = i < STATIONS.length - 1 ? (STATIONS[i] + STATIONS[i + 1]) / 2 : span1;
@@ -75,8 +87,8 @@
       laneV.appendChild(b); return b; });
     document.getElementById("wave").innerHTML = Array.from({ length: 90 }, (_, k) => `<i style="height:${20 + Math.abs(Math.sin(k * .7) * Math.sin(k * .13)) * 80}%"></i>`).join("");
     function startRender() { rendered = true; const bar = document.getElementById("rbar"), txt = document.getElementById("rtxt"); let k = 0;
-      const iv = setInterval(() => { k = Math.min(100, k + 3 + Math.random() * 5 | 0); bar.style.width = k + "%"; txt.textContent = k < 100 ? `RENDERIZANDO… ${k}%` : "RENDER CONCLUIDO · PRONTO PRA SUBIR";
-        if (k >= 100) { clearInterval(iv); document.getElementById("mailrow").classList.remove("hide"); bubble("render pronto!", 1730, 178); } }, reduce ? 10 : 70); }
+      const iv = setInterval(() => { k = Math.min(100, k + 3 + Math.random() * 5 | 0); bar.style.width = k + "%"; txt.textContent = k < 100 ? L(`RENDERIZANDO… ${k}%`, `RENDERING… ${k}%`) : L("RENDER CONCLUIDO · PRONTO PRA SUBIR", "RENDER DONE · READY TO UPLOAD");
+        if (k >= 100) { clearInterval(iv); document.getElementById("mailrow").classList.remove("hide"); bubble(L("render pronto!", "render done!"), 1730, 178); } }, reduce ? 10 : 70); }
     // razor cursor (the editor's blade tool), drawn as pixels
     function razor(col) { const c = document.createElement("canvas"); c.width = c.height = 24; const x = c.getContext("2d");
       const px = [[2, 2], [3, 3], [4, 4], [5, 5], [6, 6], [7, 7], [8, 8], [9, 9], [10, 10]]; x.fillStyle = "#1a1230"; px.forEach(([a, b]) => x.fillRect(a - 1, b, 3, 2));
@@ -187,23 +199,23 @@
     document.getElementById("closeTapes").onclick = () => tapes.hidden = true; tapes.addEventListener("click", e => { if (e.target === tapes) tapes.hidden = true; });
     addEventListener("keydown", e => { if (e.key === "Escape") { closeFilm(); tapes.hidden = true; } });
     function copyMail(fromWorld) { const m = document.getElementById("mail").textContent;
-      navigator.clipboard.writeText(m).then(() => { document.getElementById("copy").textContent = "COPIADO"; if (fromWorld) bubble("e-mail copiado!", 1730, 180); setTimeout(() => document.getElementById("copy").textContent = "COPIAR", 1500); })
+      navigator.clipboard.writeText(m).then(() => { document.getElementById("copy").textContent = L("COPIADO", "COPIED"); if (fromWorld) bubble(L("e-mail copiado!", "e-mail copied!"), 1730, 180); setTimeout(() => document.getElementById("copy").textContent = L("COPIAR", "COPY"), 1500); })
         .catch(() => { const r = document.createRange(); r.selectNodeContents(document.getElementById("mail")); getSelection().removeAllRanges(); getSelection().addRange(r); }); }
     document.getElementById("copy").onclick = () => copyMail(false);
     cv.addEventListener("click", e => { const [wx, wy] = worldAt(e); slashes.push({ x: Math.round(wx), y: Math.round(wy), t: 8 });
       const lane = laneV.getBoundingClientRect(), mk = document.createElement("i"); mk.className = "cut"; mk.style.left = ph.style.left; document.querySelector(".tl .rows").appendChild(mk);
       if (audio && playing) noise(audio.currentTime, "highpass", 5000, .12, .03);
       const h = hit(e); if (!h) return;
-      if (h.id === "clap") { bubble("AÇÃO!", 160, 128); if (audio && playing) { noise(audio.currentTime, "bandpass", 2400, .5, .06, 2); } }
+      if (h.id === "clap") { bubble(L("AÇÃO!", "ACTION!"), 160, 128); if (audio && playing) { noise(audio.currentTime, "bandpass", 2400, .5, .06, 2); } }
       if (h.id === "cart") { tapes.hidden = false; document.getElementById("closeTapes").focus(); }
       if (h.id === "lute") toggleRadio();
       if (h.id === "film") openFilm();
       if (h.id === "books") { tapes.hidden = false; document.getElementById("closeTapes").focus(); }
-      if (h.id === "board") bubble("missão aceita!", 1318, 116);
+      if (h.id === "board") bubble(L("missão aceita!", "quest accepted!"), 1318, 116);
       if (h.id === "fire") copyMail(true);
-      if (h.id === "log") { if (Math.abs(charX - STATIONS[4]) > 40) { bubble("chega mais perto do fogo", 1678, 200); return; }
+      if (h.id === "log") { if (Math.abs(charX - STATIONS[4]) > 40) { bubble(L("chega mais perto do fogo", "come closer to the fire"), 1678, 200); return; }
         if (sitState === 1) { sitState = 2; sitT = 0; return; }
-        sitState = 1; sitT = 0; facing = 1; bubble(["ahh, que fogo bom…", "pausa pro render", "só mais uma música"][Math.random() * 3 | 0], STATIONS[4], 168, 2200);
+        sitState = 1; sitT = 0; facing = 1; bubble((LANG === "pt" ? ["ahh, que fogo bom…", "pausa pro render", "só mais uma música"] : ["ahh, cozy fire…", "render break", "just one more song"])[Math.random() * 3 | 0], STATIONS[4], 168, 2200);
         if (!playing) toggleRadio(); }
       if (h.id === "lamp") lampOff.has(h.i) ? lampOff.delete(h.i) : lampOff.add(h.i); });
 
@@ -239,7 +251,11 @@
       if (playing) { audio.resume(); nextT = audio.currentTime + .05; timer = setInterval(schedule, 40); master.gain.setTargetAtTime(.6, audio.currentTime, .4); bubble("♪", charX, 150, 1000); }
       else { clearInterval(timer); master.gain.setTargetAtTime(0, audio.currentTime, .25); }
       stage.classList.toggle("music", playing); document.getElementById("radio").setAttribute("aria-pressed", playing);
-      document.getElementById("radiotxt").innerHTML = playing ? "&#10074;&#10074; LOFI DO BARDO" : "&#9654; LOFI DO BARDO"; }
+      document.getElementById("radiotxt").innerHTML = (playing ? "&#10074;&#10074; " : "&#9654; ") + L("LOFI DO BARDO", "BARD'S LOFI"); }
     document.getElementById("radio").onclick = toggleRadio;
   });
 })();
+
+document.getElementById("radiotxt").innerHTML = "&#9654; " + L("LOFI DO BARDO", "BARD'S LOFI");
+document.getElementById("copy").textContent = L("COPIAR", "COPY");
+document.getElementById("rtxt").textContent = L("RENDERIZANDO… 0%", "RENDERING… 0%");

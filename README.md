@@ -10,7 +10,9 @@ python3 -m http.server 8090
 ```
 
 Open http://localhost:8090 (a server is needed: the canvas reads the sprites and the video).
-Add `?p=0..1` to jump to a point of the walk while developing (e.g. `?p=0.73` = quest board).
+Add `?p=0..1` to jump to a point of the walk while developing (e.g. `?p=0.73` = quest board), and `?lang=en` / `?lang=pt` to force a language.
+
+
 
 ## Structure
 
